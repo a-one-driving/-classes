@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#080808">
 <title>A1 Batch Availability</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{
  --bg:#080808;--card:#121212;--card2:#1a1a1a;
@@ -95,6 +96,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(min-width:540px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -117,7 +119,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div id="slotArea" class="slots"></div>
  <div class="info">
   Tap a slot to see active student names and remaining classes.
-  FULL = 4 or more students.
+  FULL = 4 or more students. Hidden slots are not displayed.
  </div>
 </div>
 
@@ -150,12 +152,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
 import {
- getFirestore,collection,getDocs
+ getFirestore,
+ collection,
+ getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyC3gWi8p85z-wkoJeWbN3jYoQpcIar8Sww",
+ apiKey:"AIzaSyC3gWi8p85z-wkoJeWb3N3jYoQpcIar8Sww",
  authDomain:"abinash-driving.firebaseapp.com",
  databaseURL:"https://abinash-driving-default-rtdb.firebaseio.com/",
  projectId:"abinash-driving",
@@ -178,6 +183,7 @@ const SLOTS=[
 
 let students=[];
 let bookings=[];
+let hiddenSlots=new Set();
 let loading=false;
 
 const $=id=>document.getElementById(id);
@@ -186,6 +192,7 @@ function todayISO(){
  const d=new Date();
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+
 $("trainingDate").min=todayISO();
 $("trainingDate").value=todayISO();
 
@@ -194,78 +201,126 @@ function escapeHTML(v){
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  }[c]));
 }
+
 function getLogs(s){
  return Array.isArray(s.attendanceLogs)?s.attendanceLogs:[];
 }
+
 function remaining(s){
  return Math.max(0,Number(s.totalClasses||1)-getLogs(s).length);
 }
+
 function active(s){
  return s.notActive!==true&&remaining(s)>0;
 }
+
 function phoneKey(v){
  return String(v||"").replace(/\D/g,"").slice(-10);
 }
+
 function parseLogTime(log){
  const m=String(log||"").match(/\|\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
  if(!m)return null;
+
  let h=Number(m[1]);
  const min=Number(m[2]);
  const ap=m[3].toUpperCase();
+
  if(ap==="PM"&&h!==12)h+=12;
  if(ap==="AM"&&h===12)h=0;
+
  return {hour:h,minute:min};
 }
+
 function slotHour(slot){
  const m=slot.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
  if(!m)return null;
+
  let h=Number(m[1]);
+
  if(m[3].toUpperCase()==="PM"&&h!==12)h+=12;
  if(m[3].toUpperCase()==="AM"&&h===12)h=0;
+
  return h;
 }
+
 function lastTime(s){
  const logs=getLogs(s);
  return logs.length?parseLogTime(logs[logs.length-1]):null;
 }
+
 function studentSlot(s){
  const t=lastTime(s);
  return t?SLOTS.find(slot=>slotHour(slot)===t.hour)||null:null;
 }
+
 function addWorkingDays(start,n){
  const d=new Date(start);
  d.setHours(12,0,0,0);
+
  let count=0,guard=0;
+
  while(count<n&&guard<10000){
   d.setDate(d.getDate()+1);
   guard++;
   if(d.getDay()!==0)count++;
  }
+
  return d;
 }
+
 function dateAtNoon(iso){
  const [y,m,d]=iso.split("-").map(Number);
  return new Date(y,m-1,d,12);
 }
+
 function startDay(d){
  return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
 }
+
 function dateText(d){
- return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+ return d.toLocaleDateString("en-IN",{
+  day:"2-digit",month:"short",year:"numeric"
+ });
 }
+
 function finishDate(s){
  return addWorkingDays(new Date(),remaining(s));
 }
 
-/* Latest attendance time is used as estimated regular slot.
-   Inactive and completed students are excluded. */
+/* Load admin's date-specific hidden slot settings.
+   No setting means the slot is visible by default. */
+async function loadHiddenSlots(date){
+
+ const snapshot=await getDocs(
+  collection(db,"slotSettings")
+ );
+
+ const hidden=new Set();
+
+ snapshot.forEach(d=>{
+  const setting=d.data();
+
+  if(setting.date===date && setting.visible===false){
+   hidden.add(setting.slot);
+  }
+ });
+
+ hiddenSlots=hidden;
+}
+
+/* Current active students + pending/approved booking requests.
+   Rejected bookings are excluded. */
 function slotPeople(date,slot){
+
  const target=startDay(dateAtNoon(date));
  const hour=slotHour(slot);
  const map=new Map();
 
  students.forEach(s=>{
+
   if(!active(s))return;
+
   const t=lastTime(s);
   if(!t||t.hour!==hour)return;
 
@@ -273,140 +328,248 @@ function slotPeople(date,slot){
   if(startDay(finish)<target)return;
 
   const id=phoneKey(s.id)||s.id;
+
   map.set(id,{
    name:s.name||"Student",
    remaining:remaining(s),
    finish
   });
+
  });
 
  bookings.forEach(b=>{
+
   if(b.date!==date||b.slot!==slot)return;
+
   const status=String(b.bookingStatus||"").toLowerCase();
+
   if(!["pending","approved","confirmed"].includes(status))return;
 
   const id=phoneKey(b.phone)||b.id;
+
   map.set(id,{
    name:b.name||"Booking request",
    remaining:null,
    finish:null
   });
+
  });
 
  return [...map.values()];
 }
 
+/* Slot detail popup */
 function openDetails(slot,date){
- const people=slotPeople(date,slot);
- $("popupTitle").textContent=slot;
- $("popupSub").textContent=`${dateText(dateAtNoon(date))} · ${people.length} student(s) · ${people.length>=CAPACITY?"FULL":"AVAILABLE"}`;
 
- $("popupStudents").innerHTML=people.length?people.map((p,i)=>`
-  <div class="studentDetail">
-   <div class="studentDetailName">${i+1}. ${escapeHTML(p.name)}</div>
-   <div class="studentDetailMeta">
-    ${p.remaining===null
-     ?"Booking request · Remaining classes unavailable"
-     :`${p.remaining} classes remaining · Expected completion: ${dateText(p.finish)}`}
+ const people=slotPeople(date,slot);
+
+ $("popupTitle").textContent=slot;
+
+ $("popupSub").textContent=
+  `${dateText(dateAtNoon(date))} · ${people.length} student(s) · ${people.length>=CAPACITY?"FULL":"AVAILABLE"}`;
+
+ $("popupStudents").innerHTML=people.length
+  ?people.map((p,i)=>`
+   <div class="studentDetail">
+    <div class="studentDetailName">
+     ${i+1}. ${escapeHTML(p.name)}
+    </div>
+
+    <div class="studentDetailMeta">
+     ${p.remaining===null
+      ?"Booking request · Remaining classes unavailable"
+      :`${p.remaining} classes remaining · Expected completion: ${dateText(p.finish)}`}
+    </div>
    </div>
-  </div>
- `).join(""):'<div class="emptyDetails">No active students assigned to this slot.</div>';
+  `).join("")
+  :'<div class="emptyDetails">No active students assigned to this slot.</div>';
 
  $("slotOverlay").classList.add("show");
 }
 
+/* Completion forecast */
 function renderForecast(){
+
  const items=[];
+
  students.forEach(s=>{
+
   if(!active(s))return;
+
   const n=remaining(s);
   if(n<1||n>FORECAST_LIMIT)return;
+
   const slot=studentSlot(s);
   if(!slot)return;
-  items.push({name:s.name||"Student",remaining:n,slot,finish:finishDate(s)});
+
+  items.push({
+   name:s.name||"Student",
+   remaining:n,
+   slot,
+   finish:finishDate(s)
+  });
+
  });
- items.sort((a,b)=>a.remaining-b.remaining||slotHour(a.slot)-slotHour(b.slot));
+
+ items.sort((a,b)=>
+  a.remaining-b.remaining||
+  slotHour(a.slot)-slotHour(b.slot)
+ );
 
  let html="";
+
  if(!items.length){
+
   html='<div class="emptyDetails">No active students with 1–5 classes remaining and a recognised attendance time.</div>';
+
  }else{
+
   items.forEach(p=>{
+
    html+=`
     <div class="summaryRow">
      <div class="summaryTop">
       <strong>${escapeHTML(p.name)}</strong>
       <strong>${p.remaining} working day(s)</strong>
      </div>
-     <div class="summarySub">Expected final class: ${dateText(p.finish)} · ${p.slot}</div>
+     <div class="summarySub">
+      Expected final class: ${dateText(p.finish)} · ${p.slot}
+     </div>
     </div>`;
+
   });
+
  }
+
  $("finishSummary").innerHTML=html;
 }
 
+/* Render only visible slots */
 function render(){
+
  const date=$("trainingDate").value;
  if(!date)return;
+
  $("slotArea").innerHTML="";
 
- SLOTS.forEach(slot=>{
+ const visibleSlots=SLOTS.filter(
+  slot=>!hiddenSlots.has(slot)
+ );
+
+ if(!visibleSlots.length){
+
+  $("slotArea").innerHTML=
+   '<div class="emptyDetails" style="grid-column:1/-1">No slots available for this date. Please choose another date.</div>';
+
+  $("loading").textContent=
+   "All slots are currently hidden by admin.";
+
+  renderForecast();
+  return;
+ }
+
+ visibleSlots.forEach(slot=>{
+
   const people=slotPeople(date,slot);
   const count=people.length;
   const full=count>=CAPACITY;
 
   const btn=document.createElement("button");
+
   btn.type="button";
   btn.className="slot "+(full?"full":"available");
+
   btn.innerHTML=`
    <div class="slotTime">${slot}</div>
    <div class="slotCount">${count} / ${CAPACITY} students</div>
    <div class="slotStatus">${full?"● FULL":"● AVAILABLE"}</div>
   `;
-  btn.addEventListener("click",()=>openDetails(slot,date));
+
+  btn.addEventListener("click",()=>{
+   openDetails(slot,date);
+  });
+
   $("slotArea").appendChild(btn);
+
  });
+
  renderForecast();
- $("loading").textContent="Availability updated successfully.";
+
+ $("loading").textContent=
+  "Availability updated successfully.";
 }
 
+/* Refresh students, bookings and admin slot settings */
 async function refresh(){
+
  if(loading)return;
+
  loading=true;
  $("refreshBtn").disabled=true;
  $("loading").textContent="Refreshing student attendance...";
 
  try{
+
+  const date=$("trainingDate").value;
+
   const [s,b]=await Promise.all([
    getDocs(collection(db,"studentData")),
-   getDocs(collection(db,"bookingRequests"))
+   getDocs(collection(db,"bookingRequests")),
+   loadHiddenSlots(date)
   ]);
-  students=s.docs.map(d=>({id:d.id,...d.data()}));
-  bookings=b.docs.map(d=>({id:d.id,...d.data()}));
+
+  students=s.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  bookings=b.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
   render();
+
  }catch(e){
+
   console.error(e);
-  $("loading").textContent="Could not load records. Check Firebase permissions.";
+
+  $("loading").textContent=
+   "Could not load records. Check Firebase permissions.";
+
  }finally{
+
   loading=false;
   $("refreshBtn").disabled=false;
+
  }
 }
 
+/* Events */
 $("refreshBtn").addEventListener("click",refresh);
-$("trainingDate").addEventListener("change",render);
+
+$("trainingDate").addEventListener("change",()=>{
+ $("slotOverlay").classList.remove("show");
+ refresh();
+});
 
 $("closePopup").addEventListener("click",()=>{
  $("slotOverlay").classList.remove("show");
 });
+
 $("slotOverlay").addEventListener("click",e=>{
- if(e.target===$("slotOverlay"))$("slotOverlay").classList.remove("show");
-});
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape")$("slotOverlay").classList.remove("show");
+ if(e.target===$("slotOverlay")){
+  $("slotOverlay").classList.remove("show");
+ }
 });
 
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  $("slotOverlay").classList.remove("show");
+ }
+});
+
+/* Initial load */
 refresh();
+
 </script>
 </body>
 </html>
