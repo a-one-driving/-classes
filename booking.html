@@ -3,176 +3,496 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A One Driving - Slot Booking</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Your Driving Class | A One Driving Classes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{
+  --bg:#080D18;--card:#111A29;--card2:#172337;
+  --gold:#F2BD45;--white:#fff;--muted:#A8B1C2;
+  --border:rgba(255,255,255,.1);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f5f9;font-family:Arial,sans-serif;color:#172033}
-main{max-width:480px;margin:25px auto;padding:18px}
-.card{background:white;padding:22px;border-radius:16px;box-shadow:0 4px 20px #0001}
-h1{font-size:24px;margin:0 0 8px}
-p{color:#667085;font-size:14px}
-label{display:block;font-weight:bold;font-size:13px;margin:16px 0 7px}
-input,select{width:100%;padding:13px;border:1px solid #d5dbe5;border-radius:9px;font-size:15px}
-button{border:0;border-radius:9px;padding:14px;background:#176b45;color:white;font-weight:bold;width:100%;margin-top:14px;font-size:15px}
-.secondary{background:#172033}
-.notice{background:#eef6ff;padding:13px;border-radius:9px;font-size:13px;margin-top:15px}
-#result{margin-top:15px;font-weight:bold;line-height:1.6}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:Inter,sans-serif;padding:20px 14px 50px;
+}
+.container{max-width:650px;margin:auto}
+header{text-align:center;padding:18px 0 25px}
+.logo{
+  width:55px;height:55px;border-radius:15px;background:var(--gold);
+  color:#111;display:grid;place-items:center;font-size:22px;
+  font-weight:800;margin:0 auto 12px;
+}
+h1{font-size:24px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  padding:20px;border-radius:17px;margin-bottom:16px;
+}
+h2{font-size:16px;margin:0 0 17px}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 7px}
+input,select,textarea{
+  width:100%;padding:13px;border-radius:10px;
+  border:1px solid var(--border);background:var(--card2);
+  color:white;font-size:14px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:var(--card2)}
+.packages{display:grid;gap:10px}
+.package{
+  border:1px solid var(--border);background:var(--card2);
+  padding:14px;border-radius:12px;cursor:pointer;
+}
+.package.selected{border:2px solid var(--gold)}
+.package strong{font-size:14px}
+.package span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.price{color:var(--gold)!important;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.slot{
+  border:1px solid var(--border);background:var(--card2);
+  padding:12px 5px;border-radius:10px;text-align:center;
+  cursor:pointer;font-size:12px;color:white;
+}
+.slot small{display:block;font-size:10px;margin-top:5px;color:var(--muted)}
+.slot.available{border-color:#26895c}
+.slot.full{opacity:.65;color:#ff8585;cursor:not-allowed;border-color:#803b3b}
+.slot.selected{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.slot.selected small{color:#333}
+.info{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+button{
+  width:100%;border:0;border-radius:11px;padding:15px;
+  background:var(--gold);color:#111;font-size:14px;
+  font-weight:800;cursor:pointer;margin-top:15px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:var(--card2);color:white;border:1px solid var(--border)}
+.status{font-size:12px;margin-top:12px;line-height:1.5}
+.success{color:#65d69a}.error{color:#ff8585}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--muted);line-height:1.5;margin-top:16px}
+.check input{width:auto;margin-top:2px}
+.hidden{display:none}
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+@media(max-width:390px){.slots{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
+
 <body>
-<main>
+<div class="container">
+
+<header>
+  <div class="logo">A1</div>
+  <h1>Book Your Driving Class</h1>
+  <div class="subtitle">ABHINAASH A1 DRIVING CLASSES</div>
+</header>
+
 <div class="card">
-<h1>A ONE DRIVING</h1>
-<p>Online Driving Class Booking</p>
+  <h2>01. Student Details</h2>
 
-<form id="bookingForm">
-<label>Student Name</label>
-<input id="name" required maxlength="60" placeholder="Enter your name">
+  <label>Student Name</label>
+  <input id="studentName" placeholder="Enter your full name">
 
-<label>Mobile Number</label>
-<input id="phone" required inputmode="numeric"
-maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number">
+  <label>Mobile Number</label>
+  <input id="studentPhone" type="tel" maxlength="10" placeholder="10-digit mobile number">
 
-<label>Select Booking Date</label>
-<input type="date" id="date" required>
-
-<label>Select Time Slot</label>
-<select id="slot" required>
-<option value="">Select time</option>
-<option>07:00 AM - 08:00 AM</option>
-<option>08:00 AM - 09:00 AM</option>
-<option>09:00 AM - 10:00 AM</option>
-<option>10:00 AM - 11:00 AM</option>
-<option>11:00 AM - 12:00 PM</option>
-<option>12:00 PM - 01:00 PM</option>
-<option>01:00 PM - 02:00 PM</option>
-<option>02:00 PM - 03:00 PM</option>
-<option>03:00 PM - 04:00 PM</option>
-<option>04:00 PM - 05:00 PM</option>
-<option>05:00 PM - 06:00 PM</option>
-</select>
-
-<button type="button" class="secondary" id="payBtn">
-Pay Booking Amount
-</button>
-
-<div class="notice">
-After payment, return here and click I HAVE PAID.
-Admin will verify your payment and confirm your slot.
+  <label>Select Package</label>
+  <div class="packages">
+    <div class="package selected" data-name="Group Training" data-price="5000">
+      <strong>Group Training</strong>
+      <span>30 Days Training</span>
+      <span class="price">₹5,000</span>
+    </div>
+    <div class="package" data-name="Personal Training" data-price="10000">
+      <strong>Personal Training</strong>
+      <span>30 Days Training</span>
+      <span class="price">₹10,000</span>
+    </div>
+    <div class="package" data-name="Revision" data-price="4000">
+      <strong>Revision</strong>
+      <span>20 Days Training</span>
+      <span class="price">₹4,000</span>
+    </div>
+  </div>
 </div>
 
-<button type="submit">I HAVE PAID - SUBMIT BOOKING</button>
-</form>
+<div class="card">
+  <h2>02. Select Date & Time</h2>
 
-<div id="result"></div>
+  <label>Choose Training Date</label>
+  <input type="date" id="trainingDate">
+
+  <div class="info">
+    Each slot is one hour. A slot becomes FULL when 4 or more students
+    are counted in that hour.
+  </div>
+
+  <div id="loading" class="status">Loading slot availability...</div>
+  <div id="slotArea" class="slots"></div>
+  <div id="availabilityInfo" class="info"></div>
+
+  <button type="button" class="secondary" id="otherTimeBtn">
+    Request Another Time
+  </button>
+
+  <div id="otherTimeBox" class="hidden">
+    <label>Preferred Date</label>
+    <input type="date" id="otherDate">
+    <label>Preferred Time</label>
+    <input type="time" id="otherTime">
+    <label>Message (optional)</label>
+    <textarea id="otherNote" rows="2" placeholder="Tell us your preferred time"></textarea>
+    <button type="button" id="requestTimeBtn">Send Time Request</button>
+  </div>
 </div>
-</main>
+
+<div class="card">
+  <h2>03. Payment Confirmation</h2>
+  <div id="paymentAmount" class="price">Package Amount: ₹5,000</div>
+  <div class="info">
+    Please complete payment using the payment instructions provided by
+    the institute. Admin will manually verify your payment.
+  </div>
+
+  <label class="check">
+    <input type="checkbox" id="paidCheck">
+    <span>I have paid the package amount and request payment verification.</span>
+  </label>
+
+  <button type="button" id="submitBtn">Submit Booking Request</button>
+  <div id="message" class="status"></div>
+</div>
+
+<div class="footer">
+  A One Driving Classes · Baripada, Odisha
+</div>
+</div>
 
 <script type="module">
-import {initializeApp,getApps}
-from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getFirestore,collection,addDoc,doc,getDoc,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+  getFirestore,collection,getDocs,addDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig={
- apiKey:"AIzaSyC3gWi8p85z-wkoJeWb3N3jYoQpcIar8Sww",
- authDomain:"abinash-driving.firebaseapp.com",
- databaseURL:"https://abinash-driving-default-rtdb.firebaseio.com/",
- projectId:"abinash-driving",
- storageBucket:"abinash-driving.appspot.com",
- messagingSenderId:"641148830173",
- appId:"1:641148830173:web:b7a500e5e7e2463da0f634"
+const firebaseConfig = {
+  apiKey: "AIzaSyC3gWi8p85z-wkoJeWbN3jYoQpcIar8Sww",
+  authDomain: "abinash-driving.firebaseapp.com",
+  databaseURL: "https://abinash-driving-default-rtdb.firebaseio.com/",
+  projectId: "abinash-driving",
+  storageBucket: "abinash-driving.appspot.com",
+  messagingSenderId: "641148830173",
+  appId: "1:641148830173:web:b7a500e5e7e2463da0f634"
 };
 
-const app=getApps().length
- ?getApps()[0]:initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-const db=getFirestore(app);
+const CAPACITY = 4;
 
-// CHANGE THESE TWO VALUES
-const UPI_ID="YOUR_UPI_ID@BANK";
-const PAYMENT_AMOUNT=500;
+const TRAINING_SLOTS = [
+  "08:00 AM","09:00 AM","10:00 AM",
+  "11:00 AM","12:00 PM",
+  "02:00 PM","03:00 PM","04:00 PM","05:00 PM"
+];
 
-const $=id=>document.getElementById(id);
-const form=$("bookingForm");
-
-const today=new Date();
-const localToday=[
- today.getFullYear(),
- String(today.getMonth()+1).padStart(2,"0"),
- String(today.getDate()).padStart(2,"0")
-].join("-");
-
-$("date").min=localToday;
-
-$("payBtn").onclick=()=>{
- const name=$("name").value.trim();
- if(!name){alert("Enter your name first");return}
-
- const upi="upi://pay?pa="+encodeURIComponent(UPI_ID)+
- "&pn="+encodeURIComponent("A One Driving School")+
- "&am="+PAYMENT_AMOUNT+"&cu=INR"+
- "&tn="+encodeURIComponent("Driving slot booking");
-
- if(UPI_ID==="YOUR_UPI_ID@BANK"){
-  alert("Please configure your actual UPI ID in the code.");
-  return;
- }
- location.href=upi;
+let selectedPackage = {
+  name:"Group Training",
+  price:5000
 };
+let selectedSlot = "";
+let loadingSlots = false;
 
-form.addEventListener("submit",async e=>{
- e.preventDefault();
+const $ = id => document.getElementById(id);
 
- const name=$("name").value.trim();
- const phone=$("phone").value.trim();
- const date=$("date").value;
- const slot=$("slot").value;
- const result=$("result");
+function showMessage(text,type=""){
+  $("message").textContent = text;
+  $("message").className = "status " + type;
+}
 
- if(!/^[0-9]{10}$/.test(phone)){
-  result.textContent="Enter a valid mobile number.";
-  return;
- }
-
- if(!date||date<localToday||!slot){
-  result.textContent="Select a valid future date and time.";
-  return;
- }
-
- const btn=form.querySelector('button[type="submit"]');
- btn.disabled=true;
- btn.textContent="Submitting...";
-
- try{
-  const ref=await addDoc(collection(db,"bookingRequests"),{
-   name,phone,date,slot,
-   paymentAmount:PAYMENT_AMOUNT,
-   paymentStatus:"claimed",
-   bookingStatus:"pending",
-   createdAt:serverTimestamp()
+function dateToLogFormat(isoDate){
+  const [year,month,day] = isoDate.split("-").map(Number);
+  const date = new Date(year,month-1,day);
+  return date.toLocaleDateString("en-GB",{
+    day:"2-digit",month:"short",year:"numeric"
   });
+}
 
-  result.style.color="green";
-  result.textContent=
-   "Booking request submitted! Request ID: "+ref.id+
-   ". Please wait for admin payment verification.";
+function slotHour(slot){
+  const match = slot.match(/^(\d+):/);
+  let hour = Number(match[1]);
+  if(slot.includes("PM") && hour !== 12) hour += 12;
+  if(slot.includes("AM") && hour === 12) hour = 0;
+  return hour;
+}
 
-  form.reset();
-  $("date").min=localToday;
+function logHour(log){
+  const match = log.match(/\|\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if(!match) return null;
 
- }catch(error){
-  console.error(error);
-  result.style.color="red";
-  result.textContent="Booking failed. Please try again.";
- }finally{
-  btn.disabled=false;
-  btn.textContent="I HAVE PAID - SUBMIT BOOKING";
- }
+  let hour = Number(match[1]);
+  const period = match[3].toUpperCase();
+
+  if(period === "PM" && hour !== 12) hour += 12;
+  if(period === "AM" && hour === 12) hour = 0;
+
+  return hour;
+}
+
+function logDate(log){
+  const match = log.match(/^(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s*\|/);
+  return match ? match[1] : null;
+}
+
+function normalizePhone(phone){
+  return String(phone || "").replace(/\D/g,"").slice(-10);
+}
+
+async function loadAvailability(){
+  if(loadingSlots) return;
+
+  const date = $("trainingDate").value;
+  if(!date) return;
+
+  loadingSlots = true;
+  $("loading").textContent = "Checking availability...";
+  $("slotArea").innerHTML = "";
+  $("availabilityInfo").textContent = "";
+  selectedSlot = "";
+
+  try{
+    const targetDate = dateToLogFormat(date);
+
+    // Read existing student attendance logs.
+    const studentSnapshot = await getDocs(collection(db,"studentData"));
+
+    // Read booking requests so pending/approved requests also reserve capacity.
+    const bookingSnapshot = await getDocs(collection(db,"bookingRequests"));
+
+    const counts = {};
+
+    TRAINING_SLOTS.forEach(slot => {
+      counts[slot] = new Set();
+    });
+
+    // Count each student only once per hour on the selected date.
+    studentSnapshot.forEach(docSnap => {
+      const student = docSnap.data();
+      if(student.notActive === true) return;
+
+      const logs = Array.isArray(student.attendanceLogs)
+        ? student.attendanceLogs : [];
+
+      logs.forEach(log => {
+        if(logDate(log) !== targetDate) return;
+
+        const hour = logHour(log);
+        if(hour === null) return;
+
+        const slot = TRAINING_SLOTS.find(s => slotHour(s) === hour);
+        if(slot){
+          const identity = normalizePhone(student.mobile || docSnap.id);
+          counts[slot].add(identity || docSnap.id);
+        }
+      });
+    });
+
+    // Count pending and approved bookings for this date too.
+    bookingSnapshot.forEach(docSnap => {
+      const booking = docSnap.data();
+
+      if(booking.date !== date) return;
+
+      const status = String(booking.bookingStatus || "").toLowerCase();
+      if(!["pending","approved","confirmed"].includes(status)) return;
+
+      const slot = booking.slot;
+      if(!counts[slot]) return;
+
+      const identity = normalizePhone(booking.phone || docSnap.id);
+      counts[slot].add(identity || docSnap.id);
+    });
+
+    TRAINING_SLOTS.forEach(slot => {
+      const count = counts[slot].size;
+      const full = count >= CAPACITY;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "slot " + (full ? "full" : "available");
+      button.disabled = full;
+
+      const title = document.createElement("span");
+      title.textContent = slot;
+
+      const detail = document.createElement("small");
+      detail.textContent = full
+        ? `${count} students · FULL`
+        : `${count}/4 students · AVAILABLE`;
+
+      button.append(title,detail);
+
+      if(!full){
+        button.addEventListener("click",()=>{
+          selectedSlot = slot;
+          document.querySelectorAll(".slot").forEach(el=>{
+            el.classList.remove("selected");
+          });
+          button.classList.add("selected");
+          showMessage("");
+        });
+      }
+
+      $("slotArea").appendChild(button);
+    });
+
+    $("loading").textContent = "Availability updated.";
+    $("availabilityInfo").textContent =
+      "FULL = 4 or more students. AVAILABLE = fewer than 4 students.";
+
+  }catch(error){
+    console.error(error);
+    $("loading").textContent = "Could not load slots. Please try again.";
+  }finally{
+    loadingSlots = false;
+  }
+}
+
+// Package selection.
+document.querySelectorAll(".package").forEach(el=>{
+  el.addEventListener("click",()=>{
+    document.querySelectorAll(".package").forEach(p=>{
+      p.classList.remove("selected");
+    });
+
+    el.classList.add("selected");
+    selectedPackage = {
+      name:el.dataset.name,
+      price:Number(el.dataset.price)
+    };
+
+    $("paymentAmount").textContent =
+      "Package Amount: ₹" + selectedPackage.price.toLocaleString("en-IN");
+  });
 });
+
+// Minimum date = today, using local date.
+function localToday(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,"0");
+  const d = String(now.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+$("trainingDate").min = localToday();
+$("otherDate").min = localToday();
+$("trainingDate").value = localToday();
+
+$("trainingDate").addEventListener("change",loadAvailability);
+
+// Request another time.
+$("otherTimeBtn").addEventListener("click",()=>{
+  $("otherTimeBox").classList.toggle("hidden");
+});
+
+$("requestTimeBtn").addEventListener("click",async()=>{
+  const name = $("studentName").value.trim();
+  const phone = $("studentPhone").value.trim();
+  const preferredDate = $("otherDate").value;
+  const preferredTime = $("otherTime").value;
+  const note = $("otherNote").value.trim();
+
+  if(!name || !/^\d{10}$/.test(phone)){
+    showMessage("Please enter your name and valid 10-digit mobile number.","error");
+    return;
+  }
+
+  if(!preferredDate || !preferredTime){
+    showMessage("Please select your preferred date and time.","error");
+    return;
+  }
+
+  try{
+    $("requestTimeBtn").disabled = true;
+
+    await addDoc(collection(db,"slotRequests"),{
+      name,phone,preferredDate,preferredTime,note,
+      status:"pending",
+      createdAt:serverTimestamp()
+    });
+
+    showMessage("Your preferred time request has been sent.","success");
+    $("otherTimeBox").classList.add("hidden");
+
+  }catch(error){
+    console.error(error);
+    showMessage("Could not send request. Please try again.","error");
+  }finally{
+    $("requestTimeBtn").disabled = false;
+  }
+});
+
+// Submit booking.
+$("submitBtn").addEventListener("click",async()=>{
+  const name = $("studentName").value.trim();
+  const phone = $("studentPhone").value.trim();
+  const date = $("trainingDate").value;
+
+  if(!name){
+    showMessage("Please enter student name.","error");
+    return;
+  }
+
+  if(!/^\d{10}$/.test(phone)){
+    showMessage("Please enter a valid 10-digit mobile number.","error");
+    return;
+  }
+
+  if(!date || !selectedSlot){
+    showMessage("Please select date and available time slot.","error");
+    return;
+  }
+
+  if(!$("paidCheck").checked){
+    showMessage("Please confirm your payment declaration first.","error");
+    return;
+  }
+
+  try{
+    $("submitBtn").disabled = true;
+
+    await addDoc(collection(db,"bookingRequests"),{
+      name,
+      phone,
+      packageName:selectedPackage.name,
+      packageAmount:selectedPackage.price,
+      date,
+      slot:selectedSlot,
+      durationMinutes:60,
+      paymentStatus:"claimed",
+      bookingStatus:"pending",
+      createdAt:serverTimestamp()
+    });
+
+    showMessage(
+      "Booking request submitted! Admin will verify payment and confirm your slot.",
+      "success"
+    );
+
+    selectedSlot = "";
+    $("paidCheck").checked = false;
+    await loadAvailability();
+
+  }catch(error){
+    console.error(error);
+    showMessage("Booking failed. Please try again.","error");
+  }finally{
+    $("submitBtn").disabled = false;
+  }
+});
+
+loadAvailability();
 </script>
 </body>
 </html>
