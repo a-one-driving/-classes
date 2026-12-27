@@ -3,13 +3,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<title>Book Driving Class | A1 Driving Classes</title>
+<title>A1 Driving Class Booking</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{
- --bg:#080808;--card:#121212;--card2:#191919;
+ --bg:#080808;--card:#121212;--card2:#1a1a1a;
  --gold:#d7b36a;--light:#f0d18b;--text:#f5f5f5;
  --muted:#929292;--border:#303030;
  --green:#55d996;--red:#ff7777;
@@ -17,67 +18,119 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:radial-gradient(circle at 50% -10%,#45341b35,transparent 40%),var(--bg);
- color:var(--text);font-family:Inter,Arial,sans-serif;padding:18px 13px 45px
+ color:var(--text);font-family:Inter,Arial,sans-serif;
+ padding:15px 12px calc(35px + env(safe-area-inset-bottom));
 }
 .container{max-width:680px;margin:auto}
-header{text-align:center;padding:12px 0 23px}
+header{text-align:center;padding:14px 0 22px}
 .logo{
- width:54px;height:54px;display:grid;place-items:center;margin:0 auto 12px;
- border:1px solid #77603a;border-radius:15px;background:#171209;
- color:var(--light);font-size:22px;font-weight:800
+ width:53px;height:53px;display:grid;place-items:center;
+ margin:0 auto 12px;border:1px solid #77603a;
+ border-radius:15px;background:#171209;color:var(--light);
+ font-size:22px;font-weight:800
 }
-h1{font-size:23px;margin:0 0 7px}
-.subtitle{font-size:10px;color:var(--muted);letter-spacing:1px}
-.card{background:var(--card);border:1px solid var(--border);padding:17px;border-radius:17px;margin-bottom:15px}
-h2{font-size:14px;margin:0 0 15px}
-label{display:block;font-size:10px;color:var(--muted);margin:14px 0 7px}
-input,select,textarea{
- width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);
- background:var(--card2);color:white;font-size:13px;outline:none
+h1{font-size:22px;margin:0 0 7px}
+.subtitle{font-size:9px;color:var(--muted);letter-spacing:1px}
+.card{
+ background:var(--card);border:1px solid var(--border);
+ padding:16px;border-radius:16px;margin-bottom:14px
 }
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-.packages{display:grid;gap:9px}
-.package{border:1px solid var(--border);background:var(--card2);padding:13px;border-radius:11px;cursor:pointer}
+h2{font-size:14px;margin:0 0 14px}
+label{display:block;font-size:10px;color:var(--muted);margin:13px 0 7px}
+input,textarea{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid var(--border);background:var(--card2);
+ color:white;font-size:13px;outline:none
+}
+input:focus,textarea:focus{border-color:var(--gold)}
+.packages{display:grid;gap:8px}
+.package{
+ border:1px solid var(--border);background:var(--card2);
+ padding:12px;border-radius:11px;cursor:pointer
+}
 .package.selected{border:2px solid var(--gold)}
 .package strong{font-size:12px}
-.package span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.package span{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .package .price{color:var(--light);font-weight:800}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .slot{
- border:1px solid var(--border);background:var(--card2);padding:12px 4px;
- border-radius:10px;text-align:center;color:white;cursor:pointer;font-size:11px
+ min-width:0;text-align:left;border:1px solid var(--border);
+ background:var(--card2);padding:12px;border-radius:12px;
+ color:white;cursor:pointer;margin:0
 }
-.slot small{display:block;font-size:9px;margin-top:6px;color:var(--muted);line-height:1.4}
 .slot.available{border-color:#24543c}
-.slot.full{border-color:#743333;color:#ff9999;cursor:not-allowed;opacity:.8}
-.slot.selected{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800}
-.slot.selected small{color:#333}
-.info{font-size:10px;color:var(--muted);line-height:1.7;margin-top:11px}
-.summary{background:#0c0c0c;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:13px}
+.slot.full{border-color:#743333}
+.slot.selected{border:2px solid var(--gold);background:#241d10}
+.slotTime{font-size:12px;font-weight:800}
+.slotCount{font-size:10px;margin-top:7px;color:var(--muted)}
+.slotStatus{font-size:9px;font-weight:800;margin-top:6px;color:var(--green)}
+.slot.full .slotStatus{color:var(--red)}
+.info{font-size:10px;color:var(--muted);line-height:1.7;margin-top:10px}
+.summary{
+ background:#0c0c0c;border:1px solid var(--border);
+ border-radius:12px;padding:12px;margin-top:12px
+}
 .summaryTitle{font-size:10px;font-weight:800;color:var(--light);margin-bottom:9px}
-.summaryRow{padding:9px 0;border-bottom:1px solid #222;font-size:10px;line-height:1.6}
-.summaryRow:last-child{border-bottom:0}
+.summaryRow{padding:10px 0;border-bottom:1px solid #242424;font-size:10px;line-height:1.6}
+.summaryRow:last-child{border:0}
 .summaryTop{display:flex;justify-content:space-between;gap:8px}
 .summaryTop strong{color:var(--light)}
-.summarySub{color:var(--muted);font-size:9px;margin-top:3px}
-button{
+.summarySub{font-size:9px;color:var(--muted);margin-top:4px}
+button.actionBtn{
  width:100%;border:0;border-radius:10px;padding:14px;
  background:linear-gradient(135deg,var(--light),var(--gold));
  color:#111;font-size:12px;font-weight:800;cursor:pointer;margin-top:14px
 }
+button.secondary{background:#191919;color:white;border:1px solid var(--border)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#191919;color:white;border:1px solid var(--border)}
 .status{font-size:11px;margin-top:12px;line-height:1.6}
 .success{color:var(--green)}.error{color:var(--red)}
-.check{display:flex;align-items:flex-start;gap:8px;font-size:10px;color:var(--muted);line-height:1.6;margin-top:14px}
+.check{
+ display:flex;align-items:flex-start;gap:8px;
+ font-size:10px;color:var(--muted);line-height:1.6;margin-top:14px
+}
 .check input{width:auto;margin-top:2px}
 .hidden{display:none}
 .footer{text-align:center;color:var(--muted);font-size:10px;margin-top:20px}
-@media(max-width:380px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Floating student detail popup */
+.overlay{
+ position:fixed;inset:0;z-index:100;
+ display:none;align-items:center;justify-content:center;
+ padding:18px;background:#000c;backdrop-filter:blur(6px)
+}
+.overlay.show{display:flex}
+.popup{
+ width:100%;max-width:430px;max-height:80dvh;overflow-y:auto;
+ background:#151515;border:1px solid #51432b;
+ border-radius:19px;padding:17px;
+ box-shadow:0 20px 70px #000b
+}
+.popupHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.popupTitle{font-size:15px;font-weight:800;color:var(--light)}
+.popupSub{font-size:10px;color:var(--muted);margin-top:5px}
+.closeBtn{
+ width:35px;height:35px;border:1px solid #393939;
+ background:#222;color:white;border-radius:10px;
+ font-size:20px;cursor:pointer
+}
+.studentDetail{
+ padding:12px 0;border-bottom:1px solid #2b2b2b
+}
+.studentDetail:last-child{border-bottom:0}
+.studentDetailName{font-size:12px;font-weight:700}
+.studentDetailMeta{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.6}
+.emptyDetails{font-size:11px;color:var(--muted);padding:20px 0;text-align:center}
+@media(min-width:520px){
+ .slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .packages{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <header>
  <div class="logo">A1</div>
  <h1>Book Your Driving Class</h1>
@@ -86,20 +139,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="card">
  <h2>01. Student Details</h2>
+
  <label>Student Name</label>
  <input id="studentName" placeholder="Enter your full name">
+
  <label>Mobile Number</label>
  <input id="studentPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
+
  <label>Select Package</label>
  <div class="packages">
   <div class="package selected" data-name="Group Training" data-price="5000">
-   <strong>Group Training</strong><span>30 Days Training</span><span class="price">₹5,000</span>
+   <strong>Group Training</strong><span>30 Days</span><span class="price">₹5,000</span>
   </div>
   <div class="package" data-name="Personal Training" data-price="10000">
-   <strong>Personal Training</strong><span>30 Days Training</span><span class="price">₹10,000</span>
+   <strong>Personal Training</strong><span>30 Days</span><span class="price">₹10,000</span>
   </div>
   <div class="package" data-name="Revision" data-price="4000">
-   <strong>Revision</strong><span>20 Days Training</span><span class="price">₹4,000</span>
+   <strong>Revision</strong><span>20 Days</span><span class="price">₹4,000</span>
   </div>
  </div>
 </div>
@@ -108,22 +164,31 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <h2>02. Select Date & Time</h2>
  <label>Training Date</label>
  <input type="date" id="trainingDate">
+
  <div class="info">
-  Each slot is one hour. Four or more students make a slot FULL.
+  Morning 06:00 AM to Evening 05:00 PM. Tap any slot to see student details.
  </div>
- <div id="loading" class="status">Loading attendance schedule...</div>
+
+ <div id="loading" class="status">Loading availability...</div>
  <div id="slotArea" class="slots"></div>
- <div id="availabilitySummary" class="summary hidden"></div>
+
  <div id="finishSummary" class="summary hidden"></div>
- <button type="button" class="secondary" id="otherTimeBtn">Request Another Time</button>
+
+ <div class="info">
+  FULL = 4 or more active students. AVAILABLE = fewer than 4.
+  All bookings require admin confirmation.
+ </div>
+
+ <button class="actionBtn secondary" type="button" id="otherTimeBtn">Request Another Time</button>
+
  <div id="otherTimeBox" class="hidden">
   <label>Preferred Date</label>
   <input type="date" id="otherDate">
   <label>Preferred Time</label>
   <input type="time" id="otherTime">
   <label>Message (optional)</label>
-  <textarea id="otherNote" rows="2" placeholder="Your preferred timing"></textarea>
-  <button type="button" id="requestTimeBtn">Send Time Request</button>
+  <textarea id="otherNote" rows="2" placeholder="Your preferred time"></textarea>
+  <button class="actionBtn" type="button" id="requestTimeBtn">Send Time Request</button>
  </div>
 </div>
 
@@ -131,14 +196,31 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <h2>03. Payment Declaration</h2>
  <div id="paymentAmount" style="color:var(--light);font-size:13px;font-weight:800">Package Amount: ₹5,000</div>
  <div class="info">Payment will be manually verified by the admin.</div>
+
  <label class="check">
   <input type="checkbox" id="paidCheck">
   <span>I have paid the package amount and request payment verification.</span>
  </label>
- <button type="button" id="submitBtn">Submit Booking Request</button>
+
+ <button class="actionBtn" type="button" id="submitBtn">Submit Booking Request</button>
  <div id="message" class="status"></div>
 </div>
+
 <div class="footer">A One Driving Classes · Baripada, Odisha</div>
+</div>
+
+<!-- Floating slot details -->
+<div class="overlay" id="slotOverlay">
+ <div class="popup">
+  <div class="popupHead">
+   <div>
+    <div class="popupTitle" id="popupTitle">Slot Details</div>
+    <div class="popupSub" id="popupSub"></div>
+   </div>
+   <button class="closeBtn" type="button" id="closePopup">×</button>
+  </div>
+  <div id="popupStudents"></div>
+ </div>
 </div>
 
 <script type="module">
@@ -161,19 +243,20 @@ const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
 
 const CAPACITY=4;
-const MAX_FORECAST_DAYS=5;
+const FORECAST_LIMIT=5;
 
-/* Includes the 06 PM slot. */
+/* 06 AM through 05 PM inclusive. Each item is a one-hour slot. */
 const SLOTS=[
- "08:00 AM","09:00 AM","10:00 AM","11:00 AM","12:00 PM",
- "02:00 PM","03:00 PM","04:00 PM","05:00 PM","06:00 PM"
+ "06:00 AM","07:00 AM","08:00 AM","09:00 AM",
+ "10:00 AM","11:00 AM","12:00 PM","01:00 PM",
+ "02:00 PM","03:00 PM","04:00 PM","05:00 PM"
 ];
 
-let selectedPackage={name:"Group Training",price:5000};
-let selectedSlot="";
 let students=[];
 let bookings=[];
-let busy=false;
+let selectedSlot="";
+let selectedPackage={name:"Group Training",price:5000};
+let loading=false;
 
 const $=id=>document.getElementById(id);
 
@@ -185,208 +268,205 @@ $("trainingDate").min=todayISO();
 $("otherDate").min=todayISO();
 $("trainingDate").value=todayISO();
 
-function showMessage(msg,type=""){
- $("message").textContent=msg;
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
+
+function message(text,type=""){
+ $("message").textContent=text;
  $("message").className="status "+type;
 }
 
-function parseTime(log){
+function getLogs(s){
+ return Array.isArray(s.attendanceLogs)?s.attendanceLogs:[];
+}
+function getRemaining(s){
+ return Math.max(0,Number(s.totalClasses||1)-getLogs(s).length);
+}
+function active(s){
+ return s.notActive!==true&&getRemaining(s)>0;
+}
+function identity(v){
+ return String(v||"").replace(/\D/g,"").slice(-10);
+}
+
+function parseLogTime(log){
  const m=String(log||"").match(/\|\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
  if(!m)return null;
- let hour=Number(m[1]);
- const minute=Number(m[2]);
- const period=m[3].toUpperCase();
- if(period==="PM"&&hour!==12)hour+=12;
- if(period==="AM"&&hour===12)hour=0;
- return {hour,minute};
+ let h=Number(m[1]);
+ const min=Number(m[2]);
+ const ap=m[3].toUpperCase();
+ if(ap==="PM"&&h!==12)h+=12;
+ if(ap==="AM"&&h===12)h=0;
+ return {hour:h,minute:min};
 }
-
-function slotHour(slot){
+function parseSlotHour(slot){
  const m=slot.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
  if(!m)return null;
- let hour=Number(m[1]);
- if(m[3].toUpperCase()==="PM"&&hour!==12)hour+=12;
- if(m[3].toUpperCase()==="AM"&&hour===12)hour=0;
- return hour;
+ let h=Number(m[1]);
+ if(m[3].toUpperCase()==="PM"&&h!==12)h+=12;
+ if(m[3].toUpperCase()==="AM"&&h===12)h=0;
+ return h;
 }
 
-/* Last array entry is treated as the latest attendance. */
-function latestAttendance(student){
- const logs=Array.isArray(student.attendanceLogs)?student.attendanceLogs:[];
+/* Attendance page appends new logs using arrayUnion.
+   The last entry is therefore treated as the latest attendance. */
+function lastTime(s){
+ const logs=getLogs(s);
  if(!logs.length)return null;
- const log=logs[logs.length-1];
- const time=parseTime(log);
- return time?{...time,log}:null;
+ return parseLogTime(logs[logs.length-1]);
+}
+function studentSlot(s){
+ const t=lastTime(s);
+ if(!t)return null;
+ return SLOTS.find(slot=>parseSlotHour(slot)===t.hour)||null;
 }
 
-function totalClasses(student){
- return Math.max(1,Number(student.totalClasses||1));
-}
-
-function remainingClasses(student){
- const logs=Array.isArray(student.attendanceLogs)?student.attendanceLogs:[];
- return Math.max(0,totalClasses(student)-logs.length);
-}
-
-function isActive(student){
- return student.notActive!==true&&remainingClasses(student)>0;
-}
-
-/* Add N training days, Monday-Saturday. Sunday is excluded. */
-function addWorkingDays(start,numberOfDays){
+/* One class/day, Sunday off, matching attendance dashboard assumption.
+   Remaining classes start counting from the next day. */
+function addWorkingDays(start,days){
  const d=new Date(start);
  d.setHours(12,0,0,0);
- let count=0;
- let guard=0;
- while(count<numberOfDays&&guard<10000){
+ let count=0,guard=0;
+ while(count<days&&guard<10000){
   d.setDate(d.getDate()+1);
   guard++;
   if(d.getDay()!==0)count++;
  }
  return d;
 }
-
-function dateFromISO(value){
- const [y,m,d]=value.split("-").map(Number);
+function dateAtNoon(iso){
+ const [y,m,d]=iso.split("-").map(Number);
  return new Date(y,m-1,d,12,0,0,0);
 }
-
-function startOfDay(d){
+function dayStart(d){
  return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
 }
-
+function dateText(d){
+ return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+}
 function workingDaysBetween(from,to){
- const a=startOfDay(from);
- const b=startOfDay(to);
+ const a=dayStart(from),b=dayStart(to);
  if(b<=a)return 0;
- let count=0;
  const d=new Date(a);
+ let n=0;
  while(d<b){
   d.setDate(d.getDate()+1);
-  if(d.getDay()!==0)count++;
+  if(d.getDay()!==0)n++;
  }
- return count;
+ return n;
+}
+function finishDate(s){
+ const n=getRemaining(s);
+ return n===0?new Date():addWorkingDays(new Date(),n);
 }
 
-function formatDate(d){
- return d.toLocaleDateString("en-IN",{
-  day:"2-digit",month:"short",year:"numeric"
- });
-}
+/* Build people assigned to a slot.
+   Inactive and completed students are excluded.
+   Students with more than 5 classes remaining remain in capacity counts. */
+function slotPeople(date,slot){
+ const target=dayStart(dateAtNoon(date));
+ const hour=parseSlotHour(slot);
+ const map=new Map();
 
-function finishInfo(student){
- const remaining=remainingClasses(student);
- const finish=remaining===0
-  ?new Date()
-  :addWorkingDays(new Date(),remaining);
- return {remaining,finish};
-}
+ students.forEach(s=>{
+  if(!active(s))return;
+  const t=lastTime(s);
+  if(!t||t.hour!==hour)return;
 
-function getStudentSlot(student){
- const t=latestAttendance(student);
- if(!t)return null;
- return SLOTS.find(s=>slotHour(s)===t.hour)||null;
-}
+  const finish=finishDate(s);
+  if(dayStart(finish)<target)return;
 
-function phoneKey(value){
- return String(value||"").replace(/\D/g,"").slice(-10);
-}
-
-/*
-Occupancy:
-- Count every active student with a recognised latest attendance hour.
-- Students with more than 5 days remaining are still counted in slot capacity.
-- A student's slot is considered free after their estimated finish date.
-*/
-function getSlotOccupants(date,slot){
- const target=dateFromISO(date);
- const hour=slotHour(slot);
- const people=new Map();
-
- students.forEach(student=>{
-  if(!isActive(student))return;
-  const last=latestAttendance(student);
-  if(!last||last.hour!==hour)return;
-
-  const info=finishInfo(student);
-
-  // Student attends their final training day too.
-  if(startOfDay(info.finish)<startOfDay(target))return;
-
-  const id=phoneKey(student.id)||student.id;
-  people.set(id,{
-   name:student.name||"Student",
-   remaining:info.remaining,
-   finish:info.finish,
-   source:"student"
+  const id=identity(s.id)||s.id;
+  map.set(id,{
+   name:s.name||"Student",
+   remaining:getRemaining(s),
+   finish,
+   type:"Current student"
   });
  });
 
- bookings.forEach(booking=>{
-  if(booking.date!==date||booking.slot!==slot)return;
-  const status=String(booking.bookingStatus||"").toLowerCase();
+ bookings.forEach(b=>{
+  if(b.date!==date||b.slot!==slot)return;
+  const status=String(b.bookingStatus||"").toLowerCase();
   if(!["pending","approved","confirmed"].includes(status))return;
 
-  const id=phoneKey(booking.phone)||booking.id;
-  people.set(id,{
-   name:booking.name||"Booking",
+  const id=identity(b.phone)||b.id;
+  map.set(id,{
+   name:b.name||"Booking request",
    remaining:null,
    finish:null,
-   source:"booking"
+   type:"Booking request"
   });
  });
 
- return [...people.values()];
+ return [...map.values()];
 }
 
-/* Upcoming releases: show only students with 1-5 classes remaining. */
-function buildCompletionForecast(){
- const items=[];
+function openSlotDetails(slot,date){
+ const people=slotPeople(date,slot);
+ const full=people.length>=CAPACITY;
 
- students.forEach(student=>{
-  if(!isActive(student))return;
+ $("popupTitle").textContent=slot;
+ $("popupSub").textContent=`${dateText(dateAtNoon(date))} · ${people.length} student(s) · ${full?"FULL":"AVAILABLE"}`;
 
-  const remaining=remainingClasses(student);
-  if(remaining<1||remaining>MAX_FORECAST_DAYS)return;
+ if(!people.length){
+  $("popupStudents").innerHTML='<div class="emptyDetails">No active students currently assigned to this time.</div>';
+ }else{
+  $("popupStudents").innerHTML=people.map((p,i)=>`
+   <div class="studentDetail">
+    <div class="studentDetailName">${i+1}. ${escapeHTML(p.name)}</div>
+    <div class="studentDetailMeta">
+     ${p.remaining===null
+       ?escapeHTML(p.type)+" · Remaining classes not applicable"
+       :escapeHTML(p.remaining)+" classes remaining · Expected completion: "+dateText(p.finish)}
+    </div>
+   </div>
+  `).join("");
+ }
 
-  const slot=getStudentSlot(student);
-  if(!slot)return;
-
-  const finish=addWorkingDays(new Date(),remaining);
-
-  items.push({
-   name:student.name||"Student",
-   remaining,
-   finish,
-   slot
-  });
- });
-
- items.sort((a,b)=>
-  a.remaining-b.remaining||slotHour(a.slot)-slotHour(b.slot)
- );
-
- return items;
+ $("slotOverlay").classList.add("show");
 }
 
 function renderForecast(){
  const box=$("finishSummary");
- const items=buildCompletionForecast();
- let html=`<div class="summaryTitle">STUDENTS FINISHING WITHIN 5 WORKING DAYS</div>`;
+ const items=[];
+
+ students.forEach(s=>{
+  if(!active(s))return;
+  const remaining=getRemaining(s);
+  if(remaining<1||remaining>FORECAST_LIMIT)return;
+
+  const slot=studentSlot(s);
+  if(!slot)return;
+
+  items.push({
+   name:s.name||"Student",
+   remaining,
+   slot,
+   finish:finishDate(s)
+  });
+ });
+
+ items.sort((a,b)=>a.remaining-b.remaining||
+  parseSlotHour(a.slot)-parseSlotHour(b.slot));
+
+ let html='<div class="summaryTitle">EXPECTED COMPLETION · NEXT 5 WORKING DAYS</div>';
 
  if(!items.length){
-  html+=`<div class="info">No active students with 5 or fewer classes remaining and a readable last attendance time.</div>`;
+  html+='<div class="info">No eligible active students with 1–5 classes remaining and a recognised attendance time.</div>';
  }else{
-  items.forEach(item=>{
-   const dayText=item.remaining===1?"1 working day":`${item.remaining} working days`;
+  items.forEach(p=>{
    html+=`
     <div class="summaryRow">
      <div class="summaryTop">
-      <strong>${escapeHTML(item.name)}</strong>
-      <strong>${dayText}</strong>
+      <strong>${escapeHTML(p.name)}</strong>
+      <strong>${p.remaining} day(s) left</strong>
      </div>
      <div class="summarySub">
-      Expected last class: ${formatDate(item.finish)} · ${item.slot}
+      Expected final class: ${dateText(p.finish)} · ${p.slot}
      </div>
     </div>`;
   });
@@ -395,34 +475,7 @@ function renderForecast(){
  box.classList.remove("hidden");
 }
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- }[c]));
-}
-
-async function loadData(){
- if(busy)return;
- busy=true;
- $("loading").textContent="Loading student schedule...";
- $("slotArea").innerHTML="";
- try{
-  const [studentSnap,bookingSnap]=await Promise.all([
-   getDocs(collection(db,"studentData")),
-   getDocs(collection(db,"bookingRequests"))
-  ]);
-  students=studentSnap.docs.map(d=>({id:d.id,...d.data()}));
-  bookings=bookingSnap.docs.map(d=>({id:d.id,...d.data()}));
-  await renderAvailability();
- }catch(error){
-  console.error(error);
-  $("loading").textContent="Could not load availability. Check Firebase permissions.";
- }finally{
-  busy=false;
- }
-}
-
-async function renderAvailability(){
+function renderSlots(){
  const date=$("trainingDate").value;
  if(!date)return;
 
@@ -430,49 +483,54 @@ async function renderAvailability(){
  $("slotArea").innerHTML="";
 
  SLOTS.forEach(slot=>{
-  const count=getSlotOccupants(date,slot).length;
+  const people=slotPeople(date,slot);
+  const count=people.length;
   const full=count>=CAPACITY;
 
   const btn=document.createElement("button");
   btn.type="button";
   btn.className="slot "+(full?"full":"available");
-  btn.disabled=full;
 
-  const title=document.createElement("span");
-  title.textContent=slot;
-  const detail=document.createElement("small");
-  detail.textContent=full
-   ?`${count} students · FULL`
-   :`${count}/4 students · AVAILABLE`;
+  btn.innerHTML=`
+   <div class="slotTime">${slot}</div>
+   <div class="slotCount">${count} / ${CAPACITY} students</div>
+   <div class="slotStatus">${full?"● FULL":"● AVAILABLE"}</div>
+  `;
 
-  btn.append(title,detail);
+  btn.addEventListener("click",()=>{
+   openSlotDetails(slot,date);
+   document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));
+   btn.classList.add("selected");
+   selectedSlot=slot;
+  });
 
-  if(!full){
-   btn.addEventListener("click",()=>{
-    selectedSlot=slot;
-    document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));
-    btn.classList.add("selected");
-    showMessage("");
-   });
-  }
   $("slotArea").appendChild(btn);
  });
 
- const summary=$("availabilitySummary");
- const active=students.filter(isActive);
- const noTime=active.filter(s=>!getStudentSlot(s)).length;
-
- summary.innerHTML=`
-  <div class="summaryTitle">SCHEDULE SUMMARY</div>
-  <div class="summaryRow"><div class="summaryTop"><span>Active students</span><strong>${active.length}</strong></div></div>
-  <div class="summaryRow"><div class="summaryTop"><span>Students with readable latest time</span><strong>${active.length-noTime}</strong></div></div>
-  <div class="summaryRow"><div class="summaryTop"><span>Students without recognised time</span><strong>${noTime}</strong></div></div>
-  <div class="info">Students without a recognised attendance time cannot be assigned to a specific hour automatically.</div>
- `;
- summary.classList.remove("hidden");
-
  renderForecast();
  $("loading").textContent="Availability updated.";
+}
+
+async function loadData(){
+ if(loading)return;
+ loading=true;
+ $("loading").textContent="Loading student records...";
+ $("slotArea").innerHTML="";
+
+ try{
+  const [s,b]=await Promise.all([
+   getDocs(collection(db,"studentData")),
+   getDocs(collection(db,"bookingRequests"))
+  ]);
+  students=s.docs.map(d=>({id:d.id,...d.data()}));
+  bookings=b.docs.map(d=>({id:d.id,...d.data()}));
+  renderSlots();
+ }catch(e){
+  console.error(e);
+  $("loading").textContent="Unable to load availability. Check Firebase permissions.";
+ }finally{
+  loading=false;
+ }
 }
 
 document.querySelectorAll(".package").forEach(el=>{
@@ -484,7 +542,17 @@ document.querySelectorAll(".package").forEach(el=>{
  });
 });
 
-$("trainingDate").addEventListener("change",renderAvailability);
+$("trainingDate").addEventListener("change",renderSlots);
+
+$("closePopup").addEventListener("click",()=>{
+ $("slotOverlay").classList.remove("show");
+});
+$("slotOverlay").addEventListener("click",e=>{
+ if(e.target===$("slotOverlay"))$("slotOverlay").classList.remove("show");
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")$("slotOverlay").classList.remove("show");
+});
 
 $("otherTimeBtn").addEventListener("click",()=>{
  $("otherTimeBox").classList.toggle("hidden");
@@ -498,12 +566,10 @@ $("requestTimeBtn").addEventListener("click",async()=>{
  const note=$("otherNote").value.trim();
 
  if(!name||!/^\d{10}$/.test(phone)){
-  showMessage("Enter your name and valid 10-digit mobile number.","error");
-  return;
+  message("Enter name and valid 10-digit mobile number.","error");return;
  }
  if(!preferredDate||!preferredTime){
-  showMessage("Select preferred date and time.","error");
-  return;
+  message("Select preferred date and time.","error");return;
  }
 
  const btn=$("requestTimeBtn");
@@ -513,11 +579,11 @@ $("requestTimeBtn").addEventListener("click",async()=>{
    name,phone,preferredDate,preferredTime,note,
    status:"pending",createdAt:serverTimestamp()
   });
-  showMessage("Your preferred time request has been sent.","success");
+  message("Your preferred time request has been sent.","success");
   $("otherTimeBox").classList.add("hidden");
- }catch(error){
-  console.error(error);
-  showMessage("Could not send request. Please try again.","error");
+ }catch(e){
+  console.error(e);
+  message("Could not send request.","error");
  }finally{
   btn.disabled=false;
  }
@@ -528,26 +594,25 @@ $("submitBtn").addEventListener("click",async()=>{
  const phone=$("studentPhone").value.trim();
  const date=$("trainingDate").value;
 
- if(!name)return showMessage("Enter student name.","error");
- if(!/^\d{10}$/.test(phone))return showMessage("Enter a valid 10-digit mobile number.","error");
- if(!date||!selectedSlot)return showMessage("Select date and time slot.","error");
- if(!$("paidCheck").checked)return showMessage("Confirm your payment declaration.","error");
+ if(!name)return message("Enter student name.","error");
+ if(!/^\d{10}$/.test(phone))return message("Enter valid 10-digit mobile number.","error");
+ if(!date||!selectedSlot)return message("Select date and slot.","error");
+ if(!$("paidCheck").checked)return message("Confirm payment declaration.","error");
 
  const btn=$("submitBtn");
  btn.disabled=true;
 
  try{
-  // Refresh data before checking availability.
-  const [ss,bs]=await Promise.all([
+  const [s,b]=await Promise.all([
    getDocs(collection(db,"studentData")),
    getDocs(collection(db,"bookingRequests"))
   ]);
-  students=ss.docs.map(d=>({id:d.id,...d.data()}));
-  bookings=bs.docs.map(d=>({id:d.id,...d.data()}));
+  students=s.docs.map(d=>({id:d.id,...d.data()}));
+  bookings=b.docs.map(d=>({id:d.id,...d.data()}));
 
-  if(getSlotOccupants(date,selectedSlot).length>=CAPACITY){
-   showMessage("This slot is now full. Please choose another time.","error");
-   await renderAvailability();
+  if(slotPeople(date,selectedSlot).length>=CAPACITY){
+   message("This slot is now full. Please select another slot.","error");
+   renderSlots();
    return;
   }
 
@@ -562,14 +627,14 @@ $("submitBtn").addEventListener("click",async()=>{
    createdAt:serverTimestamp()
   });
 
-  showMessage("Booking request submitted! Admin will verify payment and confirm your slot.","success");
+  message("Booking request submitted. Admin will verify payment and confirm your slot.","success");
   $("paidCheck").checked=false;
   selectedSlot="";
   await loadData();
 
- }catch(error){
-  console.error(error);
-  showMessage("Booking failed. Please try again.","error");
+ }catch(e){
+  console.error(e);
+  message("Booking failed. Please try again.","error");
  }finally{
   btn.disabled=false;
  }
