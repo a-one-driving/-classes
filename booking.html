@@ -176,7 +176,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
  <div class="info">
   FULL = 4 or more active students. AVAILABLE = fewer than 4.
-  All bookings require admin confirmation.
+  Hidden slots are not available for booking. All bookings require admin confirmation.
  </div>
 
  <button class="actionBtn secondary" type="button" id="otherTimeBtn">Request Another Time</button>
@@ -230,7 +230,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyC3gWi8p85z-wkoJeWbN3jYoQpcIar8Sww",
+ apiKey:"AIzaSyC3gWi8p85z-wkoJeWb3N3jYoQpcIar8Sww",
  authDomain:"abinash-driving.firebaseapp.com",
  databaseURL:"https://abinash-driving-default-rtdb.firebaseio.com/",
  projectId:"abinash-driving",
@@ -245,7 +245,6 @@ const db=getFirestore(app);
 const CAPACITY=4;
 const FORECAST_LIMIT=5;
 
-/* 06 AM through 05 PM inclusive. Each item is a one-hour slot. */
 const SLOTS=[
  "06:00 AM","07:00 AM","08:00 AM","09:00 AM",
  "10:00 AM","11:00 AM","12:00 PM","01:00 PM",
@@ -254,6 +253,7 @@ const SLOTS=[
 
 let students=[];
 let bookings=[];
+let hiddenSlots=new Set();
 let selectedSlot="";
 let selectedPackage={name:"Group Training",price:5000};
 let loading=false;
@@ -264,6 +264,7 @@ function todayISO(){
  const d=new Date();
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
+
 $("trainingDate").min=todayISO();
 $("otherDate").min=todayISO();
 $("trainingDate").value=todayISO();
@@ -282,12 +283,15 @@ function message(text,type=""){
 function getLogs(s){
  return Array.isArray(s.attendanceLogs)?s.attendanceLogs:[];
 }
+
 function getRemaining(s){
  return Math.max(0,Number(s.totalClasses||1)-getLogs(s).length);
 }
+
 function active(s){
  return s.notActive!==true&&getRemaining(s)>0;
 }
+
 function identity(v){
  return String(v||"").replace(/\D/g,"").slice(-10);
 }
@@ -302,6 +306,7 @@ function parseLogTime(log){
  if(ap==="AM"&&h===12)h=0;
  return {hour:h,minute:min};
 }
+
 function parseSlotHour(slot){
  const m=slot.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
  if(!m)return null;
@@ -311,21 +316,20 @@ function parseSlotHour(slot){
  return h;
 }
 
-/* Attendance page appends new logs using arrayUnion.
-   The last entry is therefore treated as the latest attendance. */
+/* Latest attendance time is used as an estimated regular slot. */
 function lastTime(s){
  const logs=getLogs(s);
  if(!logs.length)return null;
  return parseLogTime(logs[logs.length-1]);
 }
+
 function studentSlot(s){
  const t=lastTime(s);
  if(!t)return null;
  return SLOTS.find(slot=>parseSlotHour(slot)===t.hour)||null;
 }
 
-/* One class/day, Sunday off, matching attendance dashboard assumption.
-   Remaining classes start counting from the next day. */
+/* Completion estimate: one class per day, Sunday off. */
 function addWorkingDays(start,days){
  const d=new Date(start);
  d.setHours(12,0,0,0);
@@ -337,35 +341,44 @@ function addWorkingDays(start,days){
  }
  return d;
 }
+
 function dateAtNoon(iso){
  const [y,m,d]=iso.split("-").map(Number);
  return new Date(y,m-1,d,12,0,0,0);
 }
+
 function dayStart(d){
  return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
 }
+
 function dateText(d){
  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
 }
-function workingDaysBetween(from,to){
- const a=dayStart(from),b=dayStart(to);
- if(b<=a)return 0;
- const d=new Date(a);
- let n=0;
- while(d<b){
-  d.setDate(d.getDate()+1);
-  if(d.getDay()!==0)n++;
- }
- return n;
-}
+
 function finishDate(s){
  const n=getRemaining(s);
  return n===0?new Date():addWorkingDays(new Date(),n);
 }
 
-/* Build people assigned to a slot.
-   Inactive and completed students are excluded.
-   Students with more than 5 classes remaining remain in capacity counts. */
+/* Read date-wise admin slot settings.
+   Missing settings mean SHOW by default. */
+async function loadHiddenSlots(date){
+ const snapshot=await getDocs(collection(db,"slotSettings"));
+ const hidden=new Set();
+
+ snapshot.forEach(d=>{
+  const setting=d.data();
+
+  if(setting.date===date && setting.visible===false){
+   hidden.add(setting.slot);
+  }
+ });
+
+ hiddenSlots=hidden;
+}
+
+/* Current student occupancy + pending/approved booking requests.
+   Rejected booking requests are not counted. */
 function slotPeople(date,slot){
  const target=dayStart(dateAtNoon(date));
  const hour=parseSlotHour(slot);
@@ -373,6 +386,7 @@ function slotPeople(date,slot){
 
  students.forEach(s=>{
   if(!active(s))return;
+
   const t=lastTime(s);
   if(!t||t.hour!==hour)return;
 
@@ -380,6 +394,7 @@ function slotPeople(date,slot){
   if(dayStart(finish)<target)return;
 
   const id=identity(s.id)||s.id;
+
   map.set(id,{
    name:s.name||"Student",
    remaining:getRemaining(s),
@@ -390,10 +405,13 @@ function slotPeople(date,slot){
 
  bookings.forEach(b=>{
   if(b.date!==date||b.slot!==slot)return;
+
   const status=String(b.bookingStatus||"").toLowerCase();
+
   if(!["pending","approved","confirmed"].includes(status))return;
 
   const id=identity(b.phone)||b.id;
+
   map.set(id,{
    name:b.name||"Booking request",
    remaining:null,
@@ -410,18 +428,20 @@ function openSlotDetails(slot,date){
  const full=people.length>=CAPACITY;
 
  $("popupTitle").textContent=slot;
- $("popupSub").textContent=`${dateText(dateAtNoon(date))} · ${people.length} student(s) · ${full?"FULL":"AVAILABLE"}`;
+ $("popupSub").textContent=
+  `${dateText(dateAtNoon(date))} · ${people.length} student(s) · ${full?"FULL":"AVAILABLE"}`;
 
  if(!people.length){
-  $("popupStudents").innerHTML='<div class="emptyDetails">No active students currently assigned to this time.</div>';
+  $("popupStudents").innerHTML=
+   '<div class="emptyDetails">No active students currently assigned to this time.</div>';
  }else{
   $("popupStudents").innerHTML=people.map((p,i)=>`
    <div class="studentDetail">
     <div class="studentDetailName">${i+1}. ${escapeHTML(p.name)}</div>
     <div class="studentDetailMeta">
      ${p.remaining===null
-       ?escapeHTML(p.type)+" · Remaining classes not applicable"
-       :escapeHTML(p.remaining)+" classes remaining · Expected completion: "+dateText(p.finish)}
+      ?escapeHTML(p.type)+" · Remaining classes not applicable"
+      :escapeHTML(p.remaining)+" classes remaining · Expected completion: "+dateText(p.finish)}
     </div>
    </div>
   `).join("");
@@ -436,6 +456,7 @@ function renderForecast(){
 
  students.forEach(s=>{
   if(!active(s))return;
+
   const remaining=getRemaining(s);
   if(remaining<1||remaining>FORECAST_LIMIT)return;
 
@@ -450,8 +471,10 @@ function renderForecast(){
   });
  });
 
- items.sort((a,b)=>a.remaining-b.remaining||
-  parseSlotHour(a.slot)-parseSlotHour(b.slot));
+ items.sort((a,b)=>
+  a.remaining-b.remaining||
+  parseSlotHour(a.slot)-parseSlotHour(b.slot)
+ );
 
  let html='<div class="summaryTitle">EXPECTED COMPLETION · NEXT 5 WORKING DAYS</div>';
 
@@ -471,10 +494,12 @@ function renderForecast(){
     </div>`;
   });
  }
+
  box.innerHTML=html;
  box.classList.remove("hidden");
 }
 
+/* Only render slots which admin has marked visible. */
 function renderSlots(){
  const date=$("trainingDate").value;
  if(!date)return;
@@ -482,7 +507,17 @@ function renderSlots(){
  selectedSlot="";
  $("slotArea").innerHTML="";
 
- SLOTS.forEach(slot=>{
+ const visibleSlots=SLOTS.filter(slot=>!hiddenSlots.has(slot));
+
+ if(!visibleSlots.length){
+  $("slotArea").innerHTML=
+   '<div class="emptyDetails" style="grid-column:1/-1">No slots available for this date. Please choose another date.</div>';
+  $("loading").textContent="All slots are currently hidden by admin.";
+  renderForecast();
+  return;
+ }
+
+ visibleSlots.forEach(slot=>{
   const people=slotPeople(date,slot);
   const count=people.length;
   const full=count>=CAPACITY;
@@ -499,7 +534,11 @@ function renderSlots(){
 
   btn.addEventListener("click",()=>{
    openSlotDetails(slot,date);
-   document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));
+
+   document.querySelectorAll(".slot").forEach(x=>
+    x.classList.remove("selected")
+   );
+
    btn.classList.add("selected");
    selectedSlot=slot;
   });
@@ -511,49 +550,81 @@ function renderSlots(){
  $("loading").textContent="Availability updated.";
 }
 
+/* Load students, bookings and selected date's slot settings. */
 async function loadData(){
  if(loading)return;
+
  loading=true;
- $("loading").textContent="Loading student records...";
+ $("loading").textContent="Loading availability...";
  $("slotArea").innerHTML="";
 
  try{
+  const date=$("trainingDate").value;
+
   const [s,b]=await Promise.all([
    getDocs(collection(db,"studentData")),
-   getDocs(collection(db,"bookingRequests"))
+   getDocs(collection(db,"bookingRequests")),
+   loadHiddenSlots(date)
   ]);
+
   students=s.docs.map(d=>({id:d.id,...d.data()}));
   bookings=b.docs.map(d=>({id:d.id,...d.data()}));
+
   renderSlots();
+
  }catch(e){
   console.error(e);
-  $("loading").textContent="Unable to load availability. Check Firebase permissions.";
+  $("loading").textContent=
+   "Unable to load availability. Check Firebase permissions.";
  }finally{
   loading=false;
  }
 }
 
+/* Package selection */
 document.querySelectorAll(".package").forEach(el=>{
  el.addEventListener("click",()=>{
-  document.querySelectorAll(".package").forEach(p=>p.classList.remove("selected"));
+  document.querySelectorAll(".package").forEach(p=>
+   p.classList.remove("selected")
+  );
+
   el.classList.add("selected");
-  selectedPackage={name:el.dataset.name,price:Number(el.dataset.price)};
-  $("paymentAmount").textContent="Package Amount: ₹"+selectedPackage.price.toLocaleString("en-IN");
+
+  selectedPackage={
+   name:el.dataset.name,
+   price:Number(el.dataset.price)
+  };
+
+  $("paymentAmount").textContent=
+   "Package Amount: ₹"+selectedPackage.price.toLocaleString("en-IN");
  });
 });
 
-$("trainingDate").addEventListener("change",renderSlots);
+/* Date change: reload visibility and availability. */
+$("trainingDate").addEventListener("change",()=>{
+ selectedSlot="";
+ $("slotOverlay").classList.remove("show");
+ loadData();
+});
 
+/* Popup controls */
 $("closePopup").addEventListener("click",()=>{
  $("slotOverlay").classList.remove("show");
 });
+
 $("slotOverlay").addEventListener("click",e=>{
- if(e.target===$("slotOverlay"))$("slotOverlay").classList.remove("show");
-});
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape")$("slotOverlay").classList.remove("show");
+ if(e.target===$("slotOverlay")){
+  $("slotOverlay").classList.remove("show");
+ }
 });
 
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  $("slotOverlay").classList.remove("show");
+ }
+});
+
+/* Other time request */
 $("otherTimeBtn").addEventListener("click",()=>{
  $("otherTimeBox").classList.toggle("hidden");
 });
@@ -566,81 +637,127 @@ $("requestTimeBtn").addEventListener("click",async()=>{
  const note=$("otherNote").value.trim();
 
  if(!name||!/^\d{10}$/.test(phone)){
-  message("Enter name and valid 10-digit mobile number.","error");return;
+  message("Enter name and valid 10-digit mobile number.","error");
+  return;
  }
+
  if(!preferredDate||!preferredTime){
-  message("Select preferred date and time.","error");return;
+  message("Select preferred date and time.","error");
+  return;
  }
 
  const btn=$("requestTimeBtn");
  btn.disabled=true;
+
  try{
   await addDoc(collection(db,"slotRequests"),{
    name,phone,preferredDate,preferredTime,note,
-   status:"pending",createdAt:serverTimestamp()
+   status:"pending",
+   createdAt:serverTimestamp()
   });
+
   message("Your preferred time request has been sent.","success");
   $("otherTimeBox").classList.add("hidden");
+
  }catch(e){
   console.error(e);
   message("Could not send request.","error");
+
  }finally{
   btn.disabled=false;
  }
 });
 
+/* Submit booking */
 $("submitBtn").addEventListener("click",async()=>{
  const name=$("studentName").value.trim();
  const phone=$("studentPhone").value.trim();
  const date=$("trainingDate").value;
+ const slot=selectedSlot;
 
- if(!name)return message("Enter student name.","error");
- if(!/^\d{10}$/.test(phone))return message("Enter valid 10-digit mobile number.","error");
- if(!date||!selectedSlot)return message("Select date and slot.","error");
- if(!$("paidCheck").checked)return message("Confirm payment declaration.","error");
+ if(!name){
+  return message("Enter student name.","error");
+ }
+
+ if(!/^\d{10}$/.test(phone)){
+  return message("Enter valid 10-digit mobile number.","error");
+ }
+
+ if(!date||!slot){
+  return message("Select date and slot.","error");
+ }
+
+ if(!$("paidCheck").checked){
+  return message("Confirm payment declaration.","error");
+ }
 
  const btn=$("submitBtn");
  btn.disabled=true;
 
  try{
+
+  /* Refresh latest data before checking capacity. */
   const [s,b]=await Promise.all([
    getDocs(collection(db,"studentData")),
    getDocs(collection(db,"bookingRequests"))
   ]);
+
   students=s.docs.map(d=>({id:d.id,...d.data()}));
   bookings=b.docs.map(d=>({id:d.id,...d.data()}));
 
-  if(slotPeople(date,selectedSlot).length>=CAPACITY){
-   message("This slot is now full. Please select another slot.","error");
+  /* Re-check admin visibility immediately before submitting. */
+  await loadHiddenSlots(date);
+
+  if(hiddenSlots.has(slot)){
+   selectedSlot="";
    renderSlots();
+   message("This slot has been hidden by admin. Please select another slot.","error");
+   return;
+  }
+
+  /* Re-check capacity. */
+  if(slotPeople(date,slot).length>=CAPACITY){
+   selectedSlot="";
+   renderSlots();
+   message("This slot is now full. Please select another slot.","error");
    return;
   }
 
   await addDoc(collection(db,"bookingRequests"),{
-   name,phone,
+   name,
+   phone,
    packageName:selectedPackage.name,
    packageAmount:selectedPackage.price,
-   date,slot:selectedSlot,
+   date,
+   slot,
    durationMinutes:60,
    paymentStatus:"claimed",
    bookingStatus:"pending",
    createdAt:serverTimestamp()
   });
 
-  message("Booking request submitted. Admin will verify payment and confirm your slot.","success");
+  message(
+   "Booking request submitted. Admin will verify payment and confirm your slot.",
+   "success"
+  );
+
   $("paidCheck").checked=false;
   selectedSlot="";
+
   await loadData();
 
  }catch(e){
   console.error(e);
   message("Booking failed. Please try again.","error");
+
  }finally{
   btn.disabled=false;
  }
 });
 
+/* Initial load */
 loadData();
+
 </script>
 </body>
 </html>
