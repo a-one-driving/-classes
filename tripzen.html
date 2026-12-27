@@ -4,111 +4,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A One Driving Classes | Booking Admin</title>
+<title>A One Driving Classes | Admin</title>
 
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#080d18;
-  color:#fff;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#080d18;
+ color:#fff;
 }
 header{
-  background:#111a2b;
-  padding:20px;
-  border-bottom:1px solid #26344c;
+ background:#111a2b;
+ padding:20px;
+ border-bottom:1px solid #26344c;
 }
 header h2{margin:0;color:#e8bd62}
 header p{margin:7px 0 0;color:#aab5c8;font-size:13px}
 .container{max-width:1100px;margin:auto;padding:18px}
+.section-title{
+ color:#e8bd62;
+ margin:0 0 15px;
+ font-size:19px;
+}
 .stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-bottom:20px;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-bottom:20px;
 }
 .stat{
-  background:#121d30;
-  padding:17px 10px;
-  border:1px solid #263650;
-  border-radius:12px;
-  text-align:center;
+ background:#121d30;
+ padding:17px 10px;
+ border:1px solid #263650;
+ border-radius:12px;
+ text-align:center;
 }
 .stat h2{margin:0;color:#e8bd62;font-size:25px}
 .stat p{margin:7px 0 0;color:#aab5c8;font-size:12px}
+.panel{
+ background:#121d30;
+ border:1px solid #263650;
+ border-radius:13px;
+ padding:17px;
+ margin-bottom:20px;
+}
 .toolbar{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:15px;
 }
-select,button{
-  padding:12px 15px;
-  border:0;
-  border-radius:8px;
-  font-weight:bold;
-  cursor:pointer;
+select,input,button{
+ padding:12px 14px;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
 }
-select{background:#19263b;color:#fff;flex:1;min-width:140px}
+select,input{
+ background:#19263b;
+ color:white;
+ flex:1;
+ min-width:130px;
+}
+button{cursor:pointer}
 .refresh{background:#e8bd62;color:#111}
 .booking{
-  background:#121d30;
-  border:1px solid #263650;
-  border-radius:13px;
-  padding:17px;
-  margin-bottom:14px;
+ background:#0b1424;
+ border:1px solid #263650;
+ border-radius:12px;
+ padding:15px;
+ margin-bottom:13px;
 }
 .booking-top{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  align-items:center;
-  flex-wrap:wrap;
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ align-items:center;
+ flex-wrap:wrap;
 }
 .booking h3{margin:0;color:#f1c96f}
 .status{
-  padding:6px 10px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:bold;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:11px;
+ font-weight:bold;
 }
 .pending{background:#493b16;color:#ffdb76}
 .approved{background:#153e30;color:#6ee7a7}
 .rejected{background:#4b2028;color:#ff8995}
 .details{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-  margin:16px 0;
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:9px;
+ margin:15px 0;
 }
 .detail{
-  background:#0b1424;
-  padding:10px;
-  border-radius:8px;
-  overflow-wrap:anywhere;
+ background:#121d30;
+ padding:10px;
+ border-radius:8px;
+ overflow-wrap:anywhere;
 }
-.detail small{display:block;color:#8998ae;margin-bottom:5px}
+.detail small{
+ display:block;
+ color:#8998ae;
+ margin-bottom:5px;
+}
 .detail strong{font-size:13px}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 .actions button{flex:1;min-width:110px}
 .approve{background:#168653;color:white}
 .reject{background:#b83245;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
-.empty{
-  text-align:center;
-  padding:35px 15px;
-  color:#9eabc0;
-  background:#121d30;
-  border-radius:12px;
+.slot-grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-top:15px;
 }
-#message{color:#e8bd62;margin:12px 0;font-size:13px}
+.slot-card{
+ background:#0b1424;
+ padding:12px;
+ border:1px solid #263650;
+ border-radius:9px;
+ text-align:center;
+}
+.slot-card strong{display:block;margin-bottom:10px}
+.slot-toggle{
+ width:100%;
+ color:white;
+}
+.show{background:#168653}
+.hide{background:#b83245}
+.empty{
+ text-align:center;
+ padding:30px 15px;
+ color:#9eabc0;
+ background:#0b1424;
+ border-radius:10px;
+}
+.message{
+ color:#e8bd62;
+ font-size:13px;
+ margin:12px 0;
+ overflow-wrap:anywhere;
+}
 @media(max-width:500px){
-  .stats{gap:7px}
-  .stat{padding:13px 5px}
-  .stat h2{font-size:21px}
-  .details{grid-template-columns:1fr 1fr}
-  .detail strong{font-size:12px}
+ .stats{gap:7px}
+ .stat{padding:13px 5px}
+ .stat h2{font-size:21px}
+ .slot-grid{grid-template-columns:repeat(2,1fr)}
+ .details{grid-template-columns:1fr 1fr}
+ .detail strong{font-size:12px}
 }
 </style>
 </head>
@@ -116,270 +163,535 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <body>
 
 <header>
-  <h2>A ONE DRIVING CLASSES</h2>
-  <p>Booking Request Management Dashboard</p>
+ <h2>A ONE DRIVING CLASSES</h2>
+ <p>Booking & Batch Management Dashboard</p>
 </header>
 
 <div class="container">
 
-  <div class="stats">
-    <div class="stat">
-      <h2 id="totalCount">0</h2>
-      <p>Total Bookings</p>
-    </div>
-    <div class="stat">
-      <h2 id="pendingCount">0</h2>
-      <p>Pending</p>
-    </div>
-    <div class="stat">
-      <h2 id="approvedCount">0</h2>
-      <p>Approved</p>
-    </div>
+ <!-- BOOKING STATISTICS -->
+ <div class="stats">
+  <div class="stat">
+   <h2 id="totalCount">0</h2>
+   <p>Total Bookings</p>
   </div>
+  <div class="stat">
+   <h2 id="pendingCount">0</h2>
+   <p>Pending</p>
+  </div>
+  <div class="stat">
+   <h2 id="approvedCount">0</h2>
+   <p>Approved</p>
+  </div>
+ </div>
+
+ <!-- SLOT VISIBILITY -->
+ <section class="panel">
+  <h3 class="section-title">⚙️ Slot Visibility Control</h3>
+
+  <p style="color:#aab5c8;font-size:13px">
+   Select a date and control which slots students can see.
+  </p>
 
   <div class="toolbar">
-    <select id="statusFilter">
-      <option value="all">All Bookings</option>
-      <option value="pending">Pending</option>
-      <option value="approved">Approved</option>
-      <option value="rejected">Rejected</option>
-    </select>
-
-    <button class="refresh" id="refreshBtn" onclick="loadBookings()">
-      ↻ Refresh
-    </button>
+   <input type="date" id="slotDate">
+   <button class="refresh" id="loadSlotsBtn">
+    Load Slots
+   </button>
   </div>
 
-  <div id="message">Loading bookings...</div>
+  <div class="slot-grid" id="slotControls">
+   <div class="empty">Select date and load slots.</div>
+  </div>
+
+  <div class="message" id="slotMessage"></div>
+
+  <p style="font-size:12px;color:#9eabc0">
+   🟢 SHOW = Visible to students<br>
+   🔴 HIDE = Not visible to students
+  </p>
+ </section>
+
+ <!-- BOOKING MANAGEMENT -->
+ <section class="panel">
+  <h3 class="section-title">📋 Booking Requests</h3>
+
+  <div class="toolbar">
+   <select id="statusFilter">
+    <option value="all">All Bookings</option>
+    <option value="pending">Pending</option>
+    <option value="approved">Approved</option>
+    <option value="rejected">Rejected</option>
+   </select>
+
+   <button class="refresh" id="refreshBtn">
+    ↻ Refresh
+   </button>
+  </div>
+
+  <div class="message" id="bookingMessage">
+   Loading bookings...
+  </div>
+
   <div id="bookingList"></div>
+ </section>
 
 </div>
 
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-  getFirestore,
-  collection,
-  getDocs,
-  doc,
-  updateDoc,
-  serverTimestamp
+ getFirestore,
+ collection,
+ getDocs,
+ doc,
+ updateDoc,
+ setDoc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey:"AIzaSyC3gWi8p85z-wkoJeWb3N3jYoQpcIar8Sww",
-  authDomain:"abinash-driving.firebaseapp.com",
-  databaseURL:"https://abinash-driving-default-rtdb.firebaseio.com/",
-  projectId:"abinash-driving",
-  storageBucket:"abinash-driving.appspot.com",
-  messagingSenderId:"641148830173",
-  appId:"1:641148830173:web:b7a500e5e7e2463da0f634"
+
+/* FIREBASE CONFIG */
+
+const firebaseConfig={
+ apiKey:"AIzaSyC3gWi8p85z-wkoJeWb3N3jYoQpcIar8Sww",
+ authDomain:"abinash-driving.firebaseapp.com",
+ databaseURL:"https://abinash-driving-default-rtdb.firebaseio.com/",
+ projectId:"abinash-driving",
+ storageBucket:"abinash-driving.appspot.com",
+ messagingSenderId:"641148830173",
+ appId:"1:641148830173:web:b7a500e5e7e2463da0f634"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
 
-let bookings = [];
 
-const $ = id => document.getElementById(id);
+/* CONFIGURATION */
+
+const ADMIN_SLOTS=[
+ "06:00 AM",
+ "07:00 AM",
+ "08:00 AM",
+ "09:00 AM",
+ "10:00 AM",
+ "11:00 AM",
+ "12:00 PM",
+ "01:00 PM",
+ "02:00 PM",
+ "03:00 PM",
+ "04:00 PM",
+ "05:00 PM"
+];
+
+let bookings=[];
+
+const $=id=>document.getElementById(id);
+
+
+/* HELPERS */
 
 function safe(value){
-  return String(value ?? "")
-    .replaceAll("&","&amp;")
-    .replaceAll("<","&lt;")
-    .replaceAll(">","&gt;")
-    .replaceAll('"',"&quot;")
-    .replaceAll("'","&#039;");
+ return String(value??"")
+  .replaceAll("&","&amp;")
+  .replaceAll("<","&lt;")
+  .replaceAll(">","&gt;")
+  .replaceAll('"',"&quot;")
+  .replaceAll("'","&#039;");
 }
 
 function getStatus(b){
-  return String(b.bookingStatus || "pending").toLowerCase();
+ return String(b.bookingStatus||"pending").toLowerCase();
 }
 
-function updateStats(){
-  $("totalCount").textContent = bookings.length;
-  $("pendingCount").textContent =
-    bookings.filter(b=>getStatus(b)==="pending").length;
-  $("approvedCount").textContent =
-    bookings.filter(b=>["approved","confirmed"].includes(getStatus(b))).length;
+function slotDocumentId(date,slot){
+ return date+"_"+slot
+  .replaceAll(":","")
+  .replaceAll(" ","");
 }
 
-function renderBookings(){
-  const filter = $("statusFilter").value;
+function todayString(){
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+}
 
-  const filtered = bookings.filter(b=>{
-    return filter==="all" || getStatus(b)===filter;
+
+/* SLOT VISIBILITY */
+
+async function loadSlotControls(){
+
+ const date=$("slotDate").value;
+
+ if(!date){
+  $("slotMessage").textContent="Please select a date.";
+  return;
+ }
+
+ $("loadSlotsBtn").disabled=true;
+ $("slotControls").innerHTML='<div class="empty">Loading slots...</div>';
+
+ try{
+
+  const snapshot=await getDocs(
+   collection(db,"slotSettings")
+  );
+
+  const settings={};
+
+  snapshot.forEach(d=>{
+   const data=d.data();
+
+   if(data.date===date){
+    settings[data.slot]=data.visible!==false;
+   }
   });
 
-  updateStats();
+  $("slotControls").innerHTML=ADMIN_SLOTS.map(slot=>{
 
-  if(!filtered.length){
-    $("bookingList").innerHTML =
-      '<div class="empty">No booking requests found.</div>';
-    return;
-  }
+   const visible=settings[slot]!==false;
 
-  $("bookingList").innerHTML = filtered.map(b=>{
-    const status = getStatus(b);
-    const statusClass =
-      ["pending","approved","rejected"].includes(status)
-      ? status : "pending";
+   return `
+    <div class="slot-card">
+     <strong>${safe(slot)}</strong>
 
-    const date = safe(b.date || "Not provided");
-    const slot = safe(b.slot || "Not provided");
-    const name = safe(b.name || "Unknown");
-    const phone = safe(b.phone || "Not provided");
-    const pack = safe(b.packageName || "Not provided");
-    const amount = safe(b.packageAmount ?? "Not provided");
-    const payment = safe(b.paymentStatus || "Not provided");
+     <button
+      class="slot-toggle ${visible?"show":"hide"}"
+      data-slot="${safe(slot)}"
+      data-visible="${visible}"
+     >
+      ${visible?"SHOW":"HIDE"}
+     </button>
+    </div>
+   `;
 
-    const canManage = status==="pending";
-
-    return `
-      <div class="booking">
-        <div class="booking-top">
-          <h3>${name}</h3>
-          <span class="status ${statusClass}">
-            ${safe(status.toUpperCase())}
-          </span>
-        </div>
-
-        <div class="details">
-          <div class="detail">
-            <small>Mobile Number</small>
-            <strong>${phone}</strong>
-          </div>
-          <div class="detail">
-            <small>Package</small>
-            <strong>${pack}</strong>
-          </div>
-          <div class="detail">
-            <small>Amount</small>
-            <strong>₹${amount}</strong>
-          </div>
-          <div class="detail">
-            <small>Payment Status</small>
-            <strong>${payment}</strong>
-          </div>
-          <div class="detail">
-            <small>Booking Date</small>
-            <strong>${date}</strong>
-          </div>
-          <div class="detail">
-            <small>Time Slot</small>
-            <strong>${slot}</strong>
-          </div>
-        </div>
-
-        <div class="actions">
-          ${
-            canManage
-            ? `
-              <button class="approve"
-                data-id="${safe(b.id)}"
-                data-action="approved">
-                ✓ Approve
-              </button>
-              <button class="reject"
-                data-id="${safe(b.id)}"
-                data-action="rejected">
-                ✕ Reject
-              </button>
-            `
-            : `<button disabled>Already ${safe(status)}</button>`
-          }
-        </div>
-      </div>
-    `;
   }).join("");
 
-  document.querySelectorAll("[data-action]").forEach(button=>{
-    button.addEventListener("click",()=>{
-      updateBooking(
-        button.dataset.id,
-        button.dataset.action,
-        button
-      );
-    });
+  document.querySelectorAll(".slot-toggle").forEach(button=>{
+   button.addEventListener("click",()=>{
+    toggleSlot(
+     button.dataset.slot,
+     button.dataset.visible==="true"
+    );
+   });
   });
+
+  $("slotMessage").textContent=
+   "Green = Visible | Red = Hidden";
+
+ }catch(error){
+
+  console.error(error);
+
+  $("slotControls").innerHTML=
+   '<div class="empty">Unable to load slot settings.</div>';
+
+  $("slotMessage").textContent=error.message;
+
+ }finally{
+  $("loadSlotsBtn").disabled=false;
+ }
 }
+
+
+async function toggleSlot(slot,currentVisible){
+
+ const date=$("slotDate").value;
+
+ if(!date)return;
+
+ const newVisible=!currentVisible;
+
+ $("slotMessage").textContent="Updating "+slot+"...";
+
+ try{
+
+  await setDoc(
+   doc(db,"slotSettings",slotDocumentId(date,slot)),
+   {
+    date:date,
+    slot:slot,
+    visible:newVisible,
+    updatedAt:serverTimestamp()
+   },
+   {merge:true}
+  );
+
+  await loadSlotControls();
+
+  $("slotMessage").textContent=
+   slot+" is now "+(newVisible?"VISIBLE":"HIDDEN");
+
+ }catch(error){
+
+  console.error(error);
+
+  $("slotMessage").textContent=
+   "Slot update failed: "+error.message;
+ }
+}
+
+
+/* BOOKING STATISTICS */
+
+function updateStats(){
+
+ $("totalCount").textContent=bookings.length;
+
+ $("pendingCount").textContent=
+  bookings.filter(b=>getStatus(b)==="pending").length;
+
+ $("approvedCount").textContent=
+  bookings.filter(b=>
+   ["approved","confirmed"].includes(getStatus(b))
+  ).length;
+}
+
+
+/* RENDER BOOKINGS */
+
+function renderBookings(){
+
+ const filter=$("statusFilter").value;
+
+ const filtered=bookings.filter(b=>
+  filter==="all"||getStatus(b)===filter
+ );
+
+ updateStats();
+
+ if(!filtered.length){
+
+  $("bookingList").innerHTML=
+   '<div class="empty">No booking requests found.</div>';
+
+  return;
+ }
+
+ $("bookingList").innerHTML=filtered.map(b=>{
+
+  const status=getStatus(b);
+
+  const statusClass=
+   ["pending","approved","rejected"].includes(status)
+   ?status:"pending";
+
+  const canManage=status==="pending";
+
+  return `
+   <div class="booking">
+
+    <div class="booking-top">
+     <h3>${safe(b.name||"Unknown")}</h3>
+
+     <span class="status ${statusClass}">
+      ${safe(status.toUpperCase())}
+     </span>
+    </div>
+
+    <div class="details">
+
+     <div class="detail">
+      <small>Mobile Number</small>
+      <strong>${safe(b.phone||"Not provided")}</strong>
+     </div>
+
+     <div class="detail">
+      <small>Package</small>
+      <strong>${safe(b.packageName||"Not provided")}</strong>
+     </div>
+
+     <div class="detail">
+      <small>Amount</small>
+      <strong>₹${safe(b.packageAmount??"Not provided")}</strong>
+     </div>
+
+     <div class="detail">
+      <small>Payment Status</small>
+      <strong>${safe(b.paymentStatus||"Not provided")}</strong>
+     </div>
+
+     <div class="detail">
+      <small>Booking Date</small>
+      <strong>${safe(b.date||"Not provided")}</strong>
+     </div>
+
+     <div class="detail">
+      <small>Time Slot</small>
+      <strong>${safe(b.slot||"Not provided")}</strong>
+     </div>
+
+    </div>
+
+    <div class="actions">
+
+     ${
+      canManage
+      ? `
+       <button
+        class="approve"
+        data-id="${safe(b.id)}"
+        data-action="approved"
+       >✓ Approve</button>
+
+       <button
+        class="reject"
+        data-id="${safe(b.id)}"
+        data-action="rejected"
+       >✕ Reject</button>
+      `
+      : `
+       <button disabled>
+        ${safe(status.toUpperCase())}
+       </button>
+      `
+     }
+
+    </div>
+
+   </div>
+  `;
+
+ }).join("");
+
+ document.querySelectorAll("[data-action]").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+   updateBooking(
+    button.dataset.id,
+    button.dataset.action,
+    button
+   );
+
+  });
+
+ });
+
+}
+
+
+/* LOAD BOOKINGS */
 
 async function loadBookings(){
-  $("message").textContent = "Loading bookings...";
-  $("refreshBtn").disabled = true;
 
-  try{
-    const snapshot = await getDocs(
-      collection(db,"bookingRequests")
-    );
+ $("bookingMessage").textContent="Loading bookings...";
+ $("refreshBtn").disabled=true;
 
-    bookings = snapshot.docs.map(d=>({
-      id:d.id,
-      ...d.data()
-    }));
+ try{
 
-    bookings.sort((a,b)=>{
-      const timeA = a.createdAt?.toMillis?.() || 0;
-      const timeB = b.createdAt?.toMillis?.() || 0;
-      return timeB-timeA;
-    });
+  const snapshot=await getDocs(
+   collection(db,"bookingRequests")
+  );
 
-    renderBookings();
-    $("message").textContent =
-      "Bookings updated successfully.";
+  bookings=snapshot.docs.map(d=>({
+   id:d.id,
+   ...d.data()
+  }));
 
-  }catch(error){
-    console.error(error);
-    $("message").textContent =
-      "Unable to load bookings: "+error.message;
-  }finally{
-    $("refreshBtn").disabled = false;
-  }
+  bookings.sort((a,b)=>{
+
+   const timeA=a.createdAt?.toMillis?.()||0;
+   const timeB=b.createdAt?.toMillis?.()||0;
+
+   return timeB-timeA;
+  });
+
+  renderBookings();
+
+  $("bookingMessage").textContent=
+   "Booking list updated successfully.";
+
+ }catch(error){
+
+  console.error(error);
+
+  $("bookingMessage").textContent=
+   "Unable to load bookings: "+error.message;
+
+ }finally{
+
+  $("refreshBtn").disabled=false;
+
+ }
 }
+
+
+/* APPROVE / REJECT */
 
 async function updateBooking(id,status,button){
-  if(!["approved","rejected"].includes(status)) return;
 
-  const action = status==="approved" ? "approve" : "reject";
+ if(!["approved","rejected"].includes(status))return;
 
-  if(!confirm(`Are you sure you want to ${action} this booking?`)){
-    return;
-  }
+ const action=status==="approved"?"approve":"reject";
 
-  button.disabled = true;
-  button.textContent = "Updating...";
+ if(!confirm("Are you sure you want to "+action+" this booking?")){
+  return;
+ }
 
-  try{
-    await updateDoc(
-      doc(db,"bookingRequests",id),
-      {
-        bookingStatus:status,
-        reviewedAt:serverTimestamp()
-      }
-    );
+ button.disabled=true;
+ button.textContent="Updating...";
 
-    $("message").textContent =
-      `Booking ${status} successfully.`;
+ try{
 
-    await loadBookings();
+  await updateDoc(
+   doc(db,"bookingRequests",id),
+   {
+    bookingStatus:status,
+    reviewedAt:serverTimestamp()
+   }
+  );
 
-  }catch(error){
-    console.error(error);
-    $("message").textContent =
-      "Update failed: "+error.message;
-    button.disabled = false;
-    button.textContent =
-      status==="approved" ? "✓ Approve" : "✕ Reject";
-  }
+  $("bookingMessage").textContent=
+   "Booking "+status+" successfully.";
+
+  await loadBookings();
+
+ }catch(error){
+
+  console.error(error);
+
+  $("bookingMessage").textContent=
+   "Update failed: "+error.message;
+
+  button.disabled=false;
+
+  button.textContent=
+   status==="approved"?"✓ Approve":"✕ Reject";
+ }
 }
 
-$("statusFilter").addEventListener("change",renderBookings);
 
-window.loadBookings = loadBookings;
+/* EVENT LISTENERS */
+
+$("loadSlotsBtn").addEventListener(
+ "click",
+ loadSlotControls
+);
+
+$("refreshBtn").addEventListener(
+ "click",
+ loadBookings
+);
+
+$("statusFilter").addEventListener(
+ "change",
+ renderBookings
+);
+
+
+/* INITIAL LOAD */
+
+$("slotDate").value=todayString();
 
 loadBookings();
+loadSlotControls();
+
 </script>
 
 </body>
